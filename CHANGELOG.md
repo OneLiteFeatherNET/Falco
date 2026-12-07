@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.3](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.2...v3.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **bom:** include falco-migration and check its api against the last release ([#114](https://github.com/OneLiteFeatherNET/Falco/issues/114)) ([6441853](https://github.com/OneLiteFeatherNET/Falco/commit/64418538cbc905f0f2b7cb532f8725a8159ad455))
+* **deps:** update mycelium-bom to version 1.8.11 ([690f87b](https://github.com/OneLiteFeatherNET/Falco/commit/690f87b497665be3022dbd1e5c40459fd5485e7d))
+
 ## [3.0.2](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.1...v3.0.2) (2026-11-21)
 
 
