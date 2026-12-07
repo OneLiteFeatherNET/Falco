@@ -216,7 +216,7 @@ public final class ChunkLifecycle {
             case ChunkRegistry.LoadSlot.Running(CompletableFuture<Chunk> running) -> {
                 return running;
             }
-            case ChunkRegistry.LoadSlot.Claimed ignored -> {
+            case ChunkRegistry.LoadSlot.Claimed _ -> {
                 final ChunkLoader loader = this.persistence.loader();
                 if (loader.supportsParallelLoading()) {
                     Thread.startVirtualThread(() -> completeLoad(index, chunkX, chunkZ, loader, own));

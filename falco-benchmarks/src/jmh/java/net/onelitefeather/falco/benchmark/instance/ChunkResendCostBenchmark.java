@@ -1,7 +1,6 @@
 package net.onelitefeather.falco.benchmark.instance;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.ServerProcess;
 import net.minestom.server.coordinate.ChunkRange;
 import net.minestom.server.instance.Chunk;
@@ -14,6 +13,7 @@ import net.minestom.server.network.packet.PacketWriting;
 import net.minestom.server.network.packet.server.SendablePacket;
 import net.minestom.server.network.packet.server.ServerPacket;
 import net.minestom.server.network.packet.server.play.ChunkDataPacket;
+import net.minestom.server.property.ServerProperties;
 import net.onelitefeather.falco.benchmark.support.BenchmarkConstants;
 import net.onelitefeather.falco.benchmark.support.MinestomChunks;
 import org.openjdk.jmh.annotations.Benchmark;
@@ -116,7 +116,7 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * {@code DynamicChunk#getFullDataPacket} does not return a packet, it returns the {@code CachedPacket}
  * that wraps {@code createChunkPacket} (DynamicChunk.java:58 and :230). That cache keeps its result
- * in a {@code SoftReference} and, when {@code ServerFlag.CACHED_PACKET} is on, does the framing and
+ * in a {@code SoftReference} and, when {@code ServerProperties.CACHED_PACKET} is on, does the framing and
  * the compression inside the same call. Two things follow that a measurement cannot live with: a
  * soft reference may be cleared by the garbage collector in the middle of an iteration, which turns
  * a cache hit into a full rebuild at a moment nobody controls, and the build cannot be told apart
@@ -222,7 +222,7 @@ import java.util.concurrent.TimeUnit;
  * {@code 441} chunks, the bandwidth of the link, the entity and viewer bookkeeping that
  * {@code Player#spawnPlayer} performs alongside the chunks, and the chunk rate limiter that spreads
  * the batch over several ticks
- * ({@code ServerFlag.MAX_CHUNKS_PER_TICK}, Player.java:780-781) are all outside it. The rate limiter
+ * ({@code ServerProperties.MAX_CHUNKS_PER_TICK}, Player.java:780-781) are all outside it. The rate limiter
  * in particular means that the wall clock latency a player perceives is governed by the tick budget
  * rather than by the numbers here; what the numbers here decide is how much of the tick budget the
  * resend consumes, which is the part Falco controls.
@@ -265,7 +265,7 @@ public class ChunkResendCostBenchmark {
      * The view distance the resend is measured at, in chunks.
      * <p>
      * Ten is the value the question was asked at and the value most servers run, above Minestom's own
-     * default of {@code 8} ({@code ServerFlag.CHUNK_VIEW_DISTANCE}) and below the client maximum. The
+     * default of {@code 8} ({@code ServerProperties.CHUNK_VIEW_DISTANCE}) and below the client maximum. The
      * cost scales with the square of it, so a server at {@code 8} pays roughly {@code 289 / 441} of
      * what this class reports and one at {@code 16} roughly {@code 1089 / 441}.
      * </p>
@@ -754,10 +754,10 @@ public class ChunkResendCostBenchmark {
      * refuses to start.
      * </p>
      *
-     * @throws IllegalStateException if {@code ServerFlag.CACHED_PACKET} is on
+     * @throws IllegalStateException if {@code ServerProperties.CACHED_PACKET} is on
      */
     private static void requireDisabledPacketCache() {
-        if (!ServerFlag.CACHED_PACKET) {
+        if (!ServerProperties.CACHED_PACKET.get()) {
             return;
         }
         throw new IllegalStateException("The packet cache is enabled, so a build cannot be told apart"

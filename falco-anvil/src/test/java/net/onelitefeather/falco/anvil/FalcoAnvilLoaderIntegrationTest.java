@@ -230,7 +230,7 @@ class FalcoAnvilLoaderIntegrationTest {
     }
 
     @Test
-    void testSavingManyChunksInParallelKeepsEveryOne(Env env) throws IOException, RegionFormatException, InterruptedException, ExecutionException {
+    void testSavingManyChunksInParallelKeepsEveryOne(Env env) throws IOException {
         Instance instance = env.createEmptyInstance(loader());
         List<Chunk> chunks = new ArrayList<>();
 
@@ -258,7 +258,7 @@ class FalcoAnvilLoaderIntegrationTest {
     }
 
     @Test
-    void testLoadingInParallelReturnsEveryChunk(Env env) throws IOException, RegionFormatException, InterruptedException, ExecutionException {
+    void testLoadingInParallelReturnsEveryChunk(Env env) throws IOException, InterruptedException, ExecutionException {
         Instance instance = env.createEmptyInstance(loader());
         List<Chunk> chunks = new ArrayList<>();
 

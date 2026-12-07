@@ -607,6 +607,6 @@ public final class DemoReport {
             return "0";
         }
 
-        return new BigDecimal(value).round(new MathContext(digits, RoundingMode.HALF_UP)).stripTrailingZeros().toPlainString();
+        return BigDecimal.valueOf(value).round(new MathContext(digits, RoundingMode.HALF_UP)).stripTrailingZeros().toPlainString();
     }
 }

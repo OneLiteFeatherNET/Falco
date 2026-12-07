@@ -86,7 +86,7 @@ class FalcoSharedInstanceTest {
     @Test
     @DisplayName("refuses a container that is registered nowhere, which its registration route does not")
     void testAnUnregisteredContainerIsRefused(Env env) {
-        final InstanceContainer unregistered = new InstanceContainer(UUID.randomUUID(), DimensionType.OVERWORLD);
+        final InstanceContainer unregistered = new InstanceContainer(env.process(), UUID.randomUUID(), DimensionType.OVERWORLD);
         assertFalse(unregistered.isRegistered());
 
         assertThrows(IllegalStateException.class,

@@ -1249,7 +1249,7 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
     private static String describeRegionFileCount(Path directory) {
         try (Stream<Path> entries = Files.list(directory)) {
             return Long.toString(entries.filter(entry -> entry.getFileName().toString().endsWith(".mca")).count());
-        } catch (IOException exception) {
+        } catch (IOException _) {
             // A directory which is absent is the interesting case here and is already reported by
             // the exists flag of the same line, so the failure itself needs no stack trace.
             return "unreadable";
@@ -2667,7 +2667,7 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
         for (Future<?> future : futures) {
             try {
                 future.get();
-            } catch (InterruptedException exception) {
+            } catch (InterruptedException _) {
                 Thread.currentThread().interrupt();
                 return;
             } catch (ExecutionException exception) {

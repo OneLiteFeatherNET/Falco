@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -164,7 +165,7 @@ class ChunkLightServiceIntegrationTest {
             loader.saveChunk(chunk);
 
             Chunk reloaded = loader.loadChunk(instance, 0, 0);
-            assertTrue(reloaded != null);
+            assertNotNull(reloaded);
 
             this.service.calculate(reloaded);
 

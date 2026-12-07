@@ -9,8 +9,6 @@ import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.nbt.LongArrayBinaryTag;
 import net.kyori.adventure.nbt.StringBinaryTag;
 
-import java.io.IOException;
-
 /**
  * The {@link SectionCodec} class converts between a palette container of the Anvil format and the
  * {@link PaletteData} representation the loader works with.

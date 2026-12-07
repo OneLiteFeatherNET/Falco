@@ -873,7 +873,7 @@ class EmptySectionCensusTest {
                     return nested;
                 }
             }
-        } catch (IOException exception) {
+        } catch (IOException _) {
             return null;
         }
         return null;
@@ -925,7 +925,7 @@ class EmptySectionCensusTest {
                     .toList());
             files.sort(Comparator.comparing(Path::toString));
             return files;
-        } catch (IOException exception) {
+        } catch (IOException _) {
             return List.of();
         }
     }
@@ -946,7 +946,7 @@ class EmptySectionCensusTest {
         try {
             final int parsed = Integer.parseInt(value.trim());
             return parsed > 0 ? parsed : defaultValue;
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             return defaultValue;
         }
     }
