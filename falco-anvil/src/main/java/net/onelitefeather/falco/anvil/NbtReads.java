@@ -13,8 +13,6 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-
 /**
  * The {@link NbtReads} class provides strict read access to Adventure NBT structures.
  * <p>
