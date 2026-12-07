@@ -135,7 +135,7 @@ class FalcoAnvilLoaderLifecycleTest {
     }
 
     @Test
-    void testClosingWhileLoadsAreRunningLeavesNoOpenRegionFile(Env env) throws IOException, RegionFormatException, InterruptedException, ExecutionException {
+    void testClosingWhileLoadsAreRunningLeavesNoOpenRegionFile(Env env) throws IOException, InterruptedException, ExecutionException {
         // A loader is closed while its tasks are still running, because the loader reports parallel
         // loading as supported and therefore receives one task per chunk. A task which reaches the
         // region cache after the close would open a file which nothing closes again, and it would

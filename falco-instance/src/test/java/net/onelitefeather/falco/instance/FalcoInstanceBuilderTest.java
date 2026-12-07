@@ -98,7 +98,7 @@ class FalcoInstanceBuilderTest {
     }
 
     @Test
-    void testShutdownClosesTheLoaderOnlyWhenTheInstanceOwnsIt(Env env) throws IOException {
+    void testShutdownClosesTheLoaderOnlyWhenTheInstanceOwnsIt(Env env) {
         RecordingLoader shared = new RecordingLoader();
         RecordingLoader owned = new RecordingLoader();
         InstanceManager manager = env.process().instance();
