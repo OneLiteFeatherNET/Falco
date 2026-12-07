@@ -425,7 +425,7 @@ public final class ChunkLightArea {
             }
         }
 
-        Map<ChunkArea, Entry> entries = new HashMap<>(wanted.size());
+        Map<ChunkArea, Entry> entries = HashMap.newHashMap(wanted.size());
 
         for (ChunkArea position : wanted) {
             boolean member = inside.contains(position);
