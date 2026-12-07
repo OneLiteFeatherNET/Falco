@@ -315,7 +315,7 @@ public final class JolMeasurement {
                 final Field field = type.getDeclaredField(name);
                 field.setAccessible(true);
                 return field.get(owner);
-            } catch (ReflectiveOperationException | RuntimeException exception) {
+            } catch (ReflectiveOperationException | RuntimeException _) {
                 return Absent.MARKER;
             }
         }

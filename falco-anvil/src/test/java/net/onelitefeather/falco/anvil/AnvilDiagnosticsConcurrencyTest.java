@@ -332,7 +332,7 @@ class AnvilDiagnosticsConcurrencyTest {
     private static void awaitStart(CountDownLatch latch) {
         try {
             assertTrue(latch.await(AWAIT_SECONDS, TimeUnit.SECONDS), "a worker waited too long for its barrier");
-        } catch (InterruptedException exception) {
+        } catch (InterruptedException _) {
             Thread.currentThread().interrupt();
             fail("a worker was interrupted while it waited for its barrier");
         }

@@ -124,9 +124,9 @@ class AnvilFaultTest {
      */
     private static String describe(AnvilFault fault) {
         return switch (fault) {
-            case ChunkDataException ignored -> "chunk data";
-            case RegionFormatException ignored -> "region format";
-            case AnvilChunkException ignored -> "boundary";
+            case ChunkDataException _ -> "chunk data";
+            case RegionFormatException _ -> "region format";
+            case AnvilChunkException _ -> "boundary";
         };
     }
 

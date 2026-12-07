@@ -160,7 +160,7 @@ public record DemoOptions(LoaderKind loader, int threads, int chunks, int warmup
     private static int number(String name, String value) {
         try {
             return Integer.parseInt(value.trim());
-        } catch (NumberFormatException exception) {
+        } catch (NumberFormatException _) {
             throw new IllegalArgumentException("--" + name + " expects a whole number but got '" + value + "'");
         }
     }
@@ -175,7 +175,7 @@ public record DemoOptions(LoaderKind loader, int threads, int chunks, int warmup
     private static Key key(String value) {
         try {
             return value.indexOf(':') < 0 ? Key.key("minecraft", value) : Key.key(value);
-        } catch (RuntimeException exception) {
+        } catch (RuntimeException _) {
             throw new IllegalArgumentException("--dimension expects a key such as minecraft:overworld but got '" + value + "'");
         }
     }
