@@ -3,7 +3,6 @@ package net.onelitefeather.falco.demo;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.command.builder.Command;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.GameMode;
@@ -14,6 +13,7 @@ import net.minestom.server.event.player.PlayerSpawnEvent;
 import net.minestom.server.event.server.ServerTickMonitorEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.InstanceContainer;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.registry.RegistryKey;
 import net.minestom.server.timer.TaskSchedule;
 import net.minestom.server.world.DimensionType;
@@ -269,7 +269,7 @@ public final class DemoServer {
         }
 
         player.sendMessage(Component.text(
-                "  view distance  " + ServerFlag.CHUNK_VIEW_DISTANCE + " chunks", NamedTextColor.GRAY));
+                "  view distance  " + ServerProperties.CHUNK_VIEW_DISTANCE.get() + " chunks", NamedTextColor.GRAY));
         player.sendMessage(Component.text(
                 "The three numbers above your hotbar are p50/p95/max in milliseconds. Fly in a "
                         + "straight line for a while and watch the maximum; that is the stutter. "
@@ -347,7 +347,7 @@ public final class DemoServer {
                     latest.get(),
                     instance.getChunks().size(),
                     MinecraftServer.getConnectionManager().getOnlinePlayerCount(),
-                    ServerFlag.CHUNK_VIEW_DISTANCE
+                    ServerProperties.CHUNK_VIEW_DISTANCE.get()
             );
 
             for (String line : lines) {
@@ -387,7 +387,7 @@ public final class DemoServer {
             LOGGER.info("  note           {}", stack.note());
         }
 
-        LOGGER.info("  view distance  {} chunks  (-PviewDistance, identical on both servers)", ServerFlag.CHUNK_VIEW_DISTANCE);
+        LOGGER.info("  view distance  {} chunks  (-PviewDistance, identical on both servers)", ServerProperties.CHUNK_VIEW_DISTANCE.get());
         LOGGER.info("  world root     {}", world.worldRoot());
         LOGGER.info("  region files   {}  ({})", world.regionDirectory(), world.legacyLayout() ? "legacy layout" : "dimension layout");
         LOGGER.info("  dimension      {}", world.dimension().asString());
