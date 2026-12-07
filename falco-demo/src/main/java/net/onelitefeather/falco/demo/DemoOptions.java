@@ -94,7 +94,7 @@ public record DemoOptions(LoaderKind loader, int threads, int chunks, int warmup
      */
     @Contract(pure = true)
     public static DemoOptions defaults(LoaderKind loader, int availableProcessors) {
-        int threads = Math.max(1, Math.min(DEFAULT_THREAD_LIMIT, availableProcessors));
+        int threads = Math.clamp(availableProcessors, 1, DEFAULT_THREAD_LIMIT);
         return new DemoOptions(loader, threads, DEFAULT_CHUNKS, DEFAULT_WARMUP_ROUNDS, DEFAULT_MEASUREMENT_ROUNDS, DEFAULT_DIMENSION);
     }
 
