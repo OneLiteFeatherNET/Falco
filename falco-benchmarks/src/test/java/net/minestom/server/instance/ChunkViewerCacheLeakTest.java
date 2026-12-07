@@ -154,7 +154,7 @@ class ChunkViewerCacheLeakTest {
 
             // Without this the JIT is free to drop a construction whose result is never read, and
             // the test would report the absence of a leak it simply never triggered.
-            assertTrue(chunk.getChunkX() == POSITION, "the constructed chunk is at the sampled position");
+            assertEquals(POSITION, chunk.getChunkX(), "the constructed chunk is at the sampled position");
         }
         return viewerCacheSize(instance) - before;
     }
