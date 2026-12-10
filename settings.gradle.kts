@@ -30,7 +30,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
-            version("bom", "1.8.11")
+            version("bom", "1.9.1")
             version("slf4j", "2.0.20")
             version("annotations", "26.1.0")
             version("jmh", "1.37")
