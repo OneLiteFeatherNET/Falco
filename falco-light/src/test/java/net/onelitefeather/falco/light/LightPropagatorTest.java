@@ -6,7 +6,6 @@ import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -18,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LightPropagatorTest {
 
-    private static final int AIR = 0;
     private static final int STONE = 1;
     private static final int LAMP = 2;
     private static final int SLAB = 3;

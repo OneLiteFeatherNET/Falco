@@ -97,7 +97,7 @@ public class RegionFileBenchmark {
      * @throws IOException if the temporary files cannot be removed
      */
     @TearDown(Level.Trial)
-    public void tearDown() throws IOException, RegionFormatException {
+    public void tearDown() throws IOException {
         this.region.close();
 
         try (Stream<Path> entries = Files.walk(this.directory)) {
@@ -122,7 +122,7 @@ public class RegionFileBenchmark {
      * @throws IOException if the payload cannot be written
      */
     @Benchmark
-    public void writeRaw() throws IOException, RegionFormatException {
+    public void writeRaw() throws IOException {
         this.region.writeRaw(CHUNK_X, CHUNK_Z, ChunkCompression.ZLIB, this.payload);
     }
 

@@ -119,7 +119,7 @@ public class ChunkSaveStageBenchmark {
      * @throws IOException if the temporary files cannot be removed
      */
     @TearDown(Level.Trial)
-    public void tearDown() throws IOException, RegionFormatException {
+    public void tearDown() throws IOException {
         this.region.close();
 
         try (Stream<Path> entries = Files.walk(this.directory)) {

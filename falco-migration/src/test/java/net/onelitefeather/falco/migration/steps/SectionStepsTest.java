@@ -1,6 +1,5 @@
 package net.onelitefeather.falco.migration.steps;
 
-import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.onelitefeather.falco.anvil.BitPacker;

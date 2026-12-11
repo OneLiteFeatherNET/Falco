@@ -167,7 +167,7 @@ public class RegionFileComparisonBenchmark {
      * @throws IOException if the directory cannot be removed
      */
     @TearDown(Level.Trial)
-    public void tearDown() throws IOException, RegionFormatException {
+    public void tearDown() throws IOException {
         this.minestomRegion.close();
         this.falcoRegion.close();
 
@@ -191,7 +191,7 @@ public class RegionFileComparisonBenchmark {
      * @throws IOException if the chunk cannot be read
      */
     @Benchmark
-    public CompoundBinaryTag minestomRead(ThreadSlot slot) throws IOException, RegionFormatException {
+    public CompoundBinaryTag minestomRead(ThreadSlot slot) throws IOException {
         return this.minestomRegion.readChunkData(slot.chunkX, slot.chunkZ);
     }
 
@@ -217,7 +217,7 @@ public class RegionFileComparisonBenchmark {
      * @throws IOException if the chunk cannot be written
      */
     @Benchmark
-    public void minestomWrite(ThreadSlot slot) throws IOException, RegionFormatException {
+    public void minestomWrite(ThreadSlot slot) throws IOException {
         this.minestomRegion.writeChunkData(slot.chunkX, slot.chunkZ, this.chunkData);
     }
 
@@ -233,7 +233,7 @@ public class RegionFileComparisonBenchmark {
      * @throws IOException if the chunk cannot be written
      */
     @Benchmark
-    public void falcoWrite(ThreadSlot slot) throws IOException, RegionFormatException {
+    public void falcoWrite(ThreadSlot slot) throws IOException {
         ByteArrayOutputStream target = new ByteArrayOutputStream(64 * 1024);
         TAG_WRITER.writeNamed(Map.entry("", this.chunkData), target, BinaryTagIO.Compression.ZLIB);
         this.falcoRegion.writeRaw(slot.chunkX, slot.chunkZ, ChunkCompression.ZLIB, target.toByteArray());
