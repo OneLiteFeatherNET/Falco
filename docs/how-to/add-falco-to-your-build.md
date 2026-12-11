@@ -25,7 +25,7 @@ snapshot endpoints are both public. Every coordinate is listed in
 
    ```kotlin
    dependencies {
-       implementation(platform("net.onelitefeather:falco-bom:3.0.3"))
+       implementation(platform("net.onelitefeather:falco-bom:3.0.4"))
 
        implementation("net.onelitefeather:falco-anvil")
        implementation("net.onelitefeather:falco-light")
@@ -54,10 +54,10 @@ Version each module individually instead of step 2:
 <!-- x-release-please-start-version -->
 ```kotlin
 dependencies {
-    implementation("net.onelitefeather:falco-anvil:3.0.3")
-    implementation("net.onelitefeather:falco-light:3.0.3")
-    implementation("net.onelitefeather:falco-instance:3.0.3")
-    implementation("net.onelitefeather:falco-migration:3.0.3")
+    implementation("net.onelitefeather:falco-anvil:3.0.4")
+    implementation("net.onelitefeather:falco-light:3.0.4")
+    implementation("net.onelitefeather:falco-instance:3.0.4")
+    implementation("net.onelitefeather:falco-migration:3.0.4")
 }
 ```
 <!-- x-release-please-end -->
@@ -96,7 +96,7 @@ Import `falco-bom` in `<dependencyManagement>`, so that the modules it constrain
     <dependency>
       <groupId>net.onelitefeather</groupId>
       <artifactId>falco-bom</artifactId>
-      <version>3.0.3</version> <!-- x-release-please-version -->
+      <version>3.0.4</version> <!-- x-release-please-version -->
       <type>pom</type>
       <scope>import</scope>
     </dependency>
