@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.4](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.3...v3.0.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency net.onelitefeather:mycelium-bom to v1.9.1 ([#120](https://github.com/OneLiteFeatherNET/Falco/issues/120)) ([d3dcc3b](https://github.com/OneLiteFeatherNET/Falco/commit/d3dcc3b65ea1199a219e7f070a3dcc20bb6a48a0))
+
 ## [3.0.3](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.2...v3.0.3) (2026-12-07)
 
 
