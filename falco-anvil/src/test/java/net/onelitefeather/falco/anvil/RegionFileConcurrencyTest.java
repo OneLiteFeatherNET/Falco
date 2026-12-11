@@ -955,7 +955,7 @@ class RegionFileConcurrencyTest extends FileTestBase {
      * @return the scheme byte of the chunk including the external flag
      * @throws IOException if the region file cannot be read
      */
-    private static int storedScheme(Path path, int chunkX, int chunkZ) throws IOException, RegionFormatException {
+    private static int storedScheme(Path path, int chunkX, int chunkZ) throws IOException {
         byte[] bytes = Files.readAllBytes(path);
         int location = ByteBuffer.wrap(bytes).getInt(RegionConstants.locationOffset(RegionConstants.index(chunkX, chunkZ)));
 
@@ -1000,7 +1000,7 @@ class RegionFileConcurrencyTest extends FileTestBase {
      * @param path the path of the region file to inspect
      * @throws IOException if the region file cannot be read
      */
-    private static void assertSectorTableIsDisjoint(Path path) throws IOException, RegionFormatException {
+    private static void assertSectorTableIsDisjoint(Path path) throws IOException {
         byte[] bytes = Files.readAllBytes(path);
 
         assertEquals(0, bytes.length % RegionConstants.SECTOR_SIZE, "the region file is not aligned to the sector size");
