@@ -1,6 +1,7 @@
 package net.onelitefeather.falco.anvil;
 
 import net.kyori.adventure.nbt.CompoundBinaryTag;
+import net.minestom.server.registry.Registries;
 import net.minestom.server.world.biome.Biome;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the latter — it wraps this into one when a chunk is read through the loader.
  * </p>
  * <p>
- * The biome cases use {@link Biome#createDefaultRegistry()} rather than the biome registry of a
+ * The biome cases use {@link Biome#createDefaultRegistry(Registries)} with {@link Registries#vanilla()} rather than the biome registry of a
  * running server, so this class needs no Minestom test environment: {@link BiomePaletteResolver}'s
  * package-private three-argument constructor exists for exactly this, to inject both a policy and a
  * registry supplier without starting a server.
@@ -85,7 +86,7 @@ class UnknownEntryPolicyTest {
         };
 
         AnvilChunkException failure = assertThrows(AnvilChunkException.class,
-                () -> new BiomePaletteResolver(new AnvilDiagnostics(), refusing, Biome::createDefaultRegistry)
+                () -> new BiomePaletteResolver(new AnvilDiagnostics(), refusing, () -> Biome.createDefaultRegistry(Registries.vanilla()))
                         .toId("falco:nope", null));
         assertTrue(failure.getMessage().contains("falco:nope"), failure.getMessage());
     }
@@ -103,7 +104,7 @@ class UnknownEntryPolicyTest {
     void testTheResolverStillCountsWhenThePolicySubstitutesForABiome() {
         AnvilDiagnostics diagnostics = new AnvilDiagnostics();
 
-        new BiomePaletteResolver(diagnostics, new DefaultUnknownEntryPolicy(), Biome::createDefaultRegistry)
+        new BiomePaletteResolver(diagnostics, new DefaultUnknownEntryPolicy(), () -> Biome.createDefaultRegistry(Registries.vanilla()))
                 .toId("falco:nope", null);
 
         assertEquals(1, diagnostics.unknownBiomeCount());
@@ -150,7 +151,7 @@ class UnknownEntryPolicyTest {
         };
 
         IllegalStateException failure = assertThrows(IllegalStateException.class,
-                () -> new BiomePaletteResolver(new AnvilDiagnostics(), nonsense, Biome::createDefaultRegistry)
+                () -> new BiomePaletteResolver(new AnvilDiagnostics(), nonsense, () -> Biome.createDefaultRegistry(Registries.vanilla()))
                         .toId("falco:nope", null));
 
         assertTrue(failure.getMessage().contains("falco:nope"), failure.getMessage());

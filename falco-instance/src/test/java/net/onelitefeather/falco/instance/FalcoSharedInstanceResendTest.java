@@ -54,11 +54,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * is also in the new view: the client of 26.2 drops a chunk it receives an unload and a data packet
  * for within the same frame (MC-310041), and Minestom carries the workaround with a
  * {@code TODO(26.3)} to revert it once the client is fixed. The control below transfers to the same
- * position, so every one of its 25 chunks is in the new view and not a single packet is sent — the
- * per-chunk unload is still there, as the event that fires beside the suppressed packet. Asserting
- * the event keeps the marker measuring what it was written to measure across both behaviours, and
- * {@code unloads.assertEmpty()} states the 26.2 suppression itself, so the revert in 26.3 fails
- * here rather than passing unnoticed.
+ * position, so under 26.2 every one of its 25 chunks was in the new view and not a single packet
+ * was sent — the per-chunk unload was still there, as the event that fired beside the suppressed
+ * packet. Minestom 26.3 reverted the workaround, and the control sends one unload packet per chunk
+ * again. Asserting the event keeps the marker measuring what it was written to measure across both
+ * behaviours, and {@code unloads.assertCount(25)} states the 26.3 behaviour, so a return of the
+ * suppression fails here rather than passing unnoticed.
  * </p>
  *
  * @author TheMeinerLP
@@ -100,8 +101,8 @@ class FalcoSharedInstanceResendTest {
         assertSame(shared, player.getInstance());
         views.assertEmpty();
         unloads.assertEmpty();
-        // The packet is suppressed by 26.2 whenever the chunk stays in view, so the event is what
-        // separates the fast path from the slow one: the fast path never enters the unload loop.
+        // The event is what separates the fast path from the slow one independently of whether
+        // Minestom withholds the packet: the fast path never enters the unload loop.
         unloadEvents.assertEmpty();
         chunks.assertEmpty();
     }
@@ -129,9 +130,9 @@ class FalcoSharedInstanceResendTest {
         // number as the chunk bodies below. If this ever reads zero the markers are wrong, not the
         // fast path.
         unloadEvents.assertCount(25);
-        // The transfer keeps the position, so all 25 chunks of the old view are also in the new one
-        // and 26.2 sends no unload packet for any of them — see the class comment.
-        unloads.assertEmpty();
+        // 26.3 reverted the 26.2 suppression for chunks that stay in view, so each of the 25 chunks
+        // of the old view leaves as an unload packet again — see the class comment.
+        unloads.assertCount(25);
         // 25 = the 5x5 view of viewDistance(1). This is the resend the fast path avoids, and it is
         // the number that makes the empty chunk collector over there mean something.
         chunks.assertCount(25);
