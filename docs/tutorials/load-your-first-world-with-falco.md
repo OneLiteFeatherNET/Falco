@@ -21,7 +21,7 @@ layout.
    }
 
    dependencies {
-       implementation(platform("net.onelitefeather:falco-bom:3.0.3"))
+       implementation(platform("net.onelitefeather:falco-bom:3.0.4"))
        implementation("net.onelitefeather:falco-anvil")
        implementation("net.onelitefeather:falco-light")
 
