@@ -6,6 +6,7 @@ import net.onelitefeather.falco.migration.steps.DiscardHeightmapsAndLight;
 import net.onelitefeather.falco.migration.steps.NamespaceStatus;
 import net.onelitefeather.falco.migration.steps.NormaliseBitPacking;
 import net.onelitefeather.falco.migration.steps.RebuildBiomes;
+import net.onelitefeather.falco.migration.steps.RenameBlockStateKeys;
 import net.onelitefeather.falco.migration.steps.SettleYRange;
 import net.onelitefeather.falco.migration.steps.TranslateBlockEntities;
 import net.onelitefeather.falco.migration.steps.TranslateBlockStates;
@@ -29,7 +30,9 @@ import java.util.List;
  * {@link CountEntities} (step 2), {@link UnfoldLevel} (step 3), {@link RebuildBiomes} (step 4),
  * {@link SettleYRange} (step 5), {@link NamespaceStatus} (step 6), {@link TranslateBlockStates} and
  * {@link TranslateBlockEntities} (step 7's block and block-entity halves) and
- * {@link DiscardHeightmapsAndLight} (step 8), in that order.
+ * {@link DiscardHeightmapsAndLight} (step 8), in that order. {@link RenameBlockStateKeys} is not part
+ * of that table: it follows a change the game made later, and runs right after
+ * {@link TranslateBlockStates}, which works on the old keys.
  * </p>
  *
  * @since 2.1.0
@@ -54,6 +57,7 @@ public final class ChunkMigration {
             new SettleYRange(),
             new NamespaceStatus(),
             new TranslateBlockStates(),
+            new RenameBlockStateKeys(),
             new TranslateBlockEntities(),
             new DiscardHeightmapsAndLight());
 
