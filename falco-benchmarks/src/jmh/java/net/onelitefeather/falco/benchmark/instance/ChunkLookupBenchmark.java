@@ -36,6 +36,10 @@ import java.util.concurrent.TimeUnit;
  * their timings come from a scouting configuration on a loaded machine and may not be quoted.
  * </p>
  * <p>
+ * {@code ChunkRegistry} held the primitive map up to 3.0.4 and went back to the boxed one because the
+ * primitive one can miss a key which is present. The comparison stays as the price of that decision.
+ * </p>
+ * <p>
  * Both maps are driven with the same key sequence and the same content. Neither arm touches a real
  * chunk — the value is a plain {@code Object} standing in for one — because the question is about the
  * map and a chunk would put a two hundred kilobyte object into a cache line argument.
@@ -79,12 +83,12 @@ public class ChunkLookupBenchmark {
     private final Object value = new Object();
 
     /**
-     * The boxed map, the shape this stage replaced.
+     * The boxed map, the shape {@code ChunkRegistry} uses.
      */
     private Map<Long, Object> boxed;
 
     /**
-     * The primitive map, the shape this stage installed.
+     * The primitive map, the shape {@code ChunkRegistry} used up to 3.0.4.
      */
     private Long2ObjectSyncMap<Object> primitive;
 

@@ -60,6 +60,11 @@ public final class TranslateBlockStates implements MigrationStep {
     private static final String NAME_KEY = "Name";
     private static final String PROPERTIES_KEY = "Properties";
 
+    /**
+     * The first {@code DataVersion} whose palettes use other keys, see {@link RenameBlockStateKeys}.
+     */
+    private static final int RENAMED_KEYS_SINCE = 5006;
+
     private static final int BLOCK_ENTRIES = 16 * 16 * 16;
 
     /**
@@ -78,9 +83,16 @@ public final class TranslateBlockStates implements MigrationStep {
     public TranslateBlockStates() {
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * No rule reaches as far as {@link #RENAMED_KEYS_SINCE}, and a palette the game wrote since then
+     * may hold bare names this step cannot read, so there is nothing to do and something to break.
+     * </p>
+     */
     @Override
     public boolean appliesTo(int sourceVersion) {
-        return true;
+        return sourceVersion < RENAMED_KEYS_SINCE;
     }
 
     @Override

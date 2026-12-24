@@ -117,6 +117,7 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
 
     private static final int BLOCK_ENTRIES = 16 * 16 * 16;
     private static final int BIOME_ENTRIES = 4 * 4 * 4;
+    private static final int LIGHT_BYTES = BLOCK_ENTRIES / 2;
 
     /**
      * The amount of region files a loader keeps open by default.
@@ -2402,7 +2403,7 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
      */
     @Contract(pure = true)
     private static byte @Nullable [] lightArray(CompoundBinaryTag sectionData, String key) {
-        if (sectionData.get(key) instanceof ByteArrayBinaryTag light && light.size() == 2048) {
+        if (sectionData.get(key) instanceof ByteArrayBinaryTag light && light.size() == LIGHT_BYTES) {
             return light.value();
         }
         return null;
@@ -2634,13 +2635,29 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
      * @return the data of the section
      */
     private CompoundBinaryTag encodeSection(Section section, int sectionY) {
-        return CompoundBinaryTag.builder()
+        CompoundBinaryTag.Builder data = CompoundBinaryTag.builder()
                 .putByte("Y", (byte) sectionY)
-                .put(BLOCK_STATES_KEY, SectionCodec.encode(read(section.blockPalette(), BLOCK_ENTRIES, Palette.BLOCK_PALETTE_MIN_BITS), this.blockResolver))
-                .put(BIOMES_KEY, SectionCodec.encodeBiomes(read(section.biomePalette(), BIOME_ENTRIES, Palette.BIOME_PALETTE_MIN_BITS), this.biomeResolver))
-                .putByteArray("SkyLight", section.skyLight().array())
-                .putByteArray("BlockLight", section.blockLight().array())
-                .build();
+                .put(BLOCK_STATES_KEY, SectionCodec.encode(read(section.blockPalette(), BLOCK_ENTRIES, Palette.BLOCK_PALETTE_MIN_BITS), this.blockResolver, this.dataVersion))
+                .put(BIOMES_KEY, SectionCodec.encodeBiomes(read(section.biomePalette(), BIOME_ENTRIES, Palette.BIOME_PALETTE_MIN_BITS), this.biomeResolver));
+
+        putLight(data, "SkyLight", section.skyLight().array());
+        putLight(data, "BlockLight", section.blockLight().array());
+        return data.build();
+    }
+
+    /**
+     * Stores the light of a section, unless it has none.
+     * Minestom describes missing light with an empty array. The game describes it by leaving the
+     * key out, and fails the whole chunk on an array of any other length than the full one.
+     *
+     * @param data  the section data which receives the light
+     * @param key   the key of the light array
+     * @param light the light of the section
+     */
+    private static void putLight(CompoundBinaryTag.Builder data, String key, byte[] light) {
+        if (light.length == LIGHT_BYTES) {
+            data.putByteArray(key, light);
+        }
     }
 
     /**

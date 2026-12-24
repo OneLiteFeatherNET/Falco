@@ -18,11 +18,11 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * Counts what looking a chunk up allocates, which is US-3.05.
  * <p>
- * A {@code ConcurrentHashMap<Long, Chunk>} boxes its key on every call, and the chunk index of a
- * position is normally far outside the range {@code Long#valueOf} caches, so every lookup is an
- * object that lives until the next young collection. This counts them. It says nothing about time,
- * on purpose: the design refuses to sell the change as a speed gain, because {@code getChunk} is
- * reached on a chunk change rather than per block and {@code ChunkCache} memoises in between.
+ * The registry keeps its chunks in a {@code ConcurrentHashMap<Long, Chunk>}, which boxes its key on
+ * every call, and the chunk index of a position is normally far outside the range
+ * {@code Long#valueOf} caches. That box is the accepted price of a map whose lookups can be relied
+ * on, see {@code ChunkRegistry#chunks}. This pins the price to that one object, so nothing else joins
+ * it unnoticed. It says nothing about time.
  * </p>
  *
  * <h2>Why this measures chunk 4/7 and not chunk 0/0</h2>
@@ -30,9 +30,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * {@code CoordConversion#chunkIndex} is {@code ((long) chunkX << 32) | (chunkZ & 0xffffffffL)}, so
  * the index of the origin chunk is {@code 0L} — the one value in the whole world that
  * {@code Long#valueOf} hands out of its cache instead of allocating. A loop over chunk 0/0 therefore
- * reports zero bytes against the boxed map as well, and would pass before this task did anything at
- * all. The position below has a non-zero {@code chunkX}, so its index is above {@code 2^32} and no
- * autobox cache of any size can reach it. Whoever moves this position moves the point of the test.
+ * reports zero bytes and measures nothing. The position below has a non-zero {@code chunkX}, so its
+ * index is above {@code 2^32} and no autobox cache of any size can reach it. Whoever moves this
+ * position moves the point of the test.
  * </p>
  *
  * @author TheMeinerLP
@@ -52,6 +52,11 @@ class ChunkLookupAllocationTest {
      * How many lookups run before the measurement, so the loop is compiled.
      */
     private static final int WARMUP = 100_000;
+
+    /**
+     * The size of a {@code Long} without compressed class pointers, its largest layout.
+     */
+    private static final int BOX_BYTES = 24;
 
     /**
      * The X of the measured position, non-zero so that its chunk index is outside every autobox cache.
@@ -86,8 +91,8 @@ class ChunkLookupAllocationTest {
     }
 
     @Test
-    @DisplayName("allocates nothing at all")
-    void testALookupIsAllocationFree(Env env) {
+    @DisplayName("allocates no more than its boxed index")
+    void testALookupAllocatesNoMoreThanItsBox(Env env) {
         final ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
         assumeTrue(threads.isThreadAllocatedMemorySupported(),
                 "this JVM cannot report per thread allocation, so the question cannot be answered here");
@@ -105,7 +110,7 @@ class ChunkLookupAllocationTest {
 
         System.out.printf("chunk lookups: %,d -> %,d B (%.3f B each)%n",
                 LOOKUPS, allocated, (double) allocated / LOOKUPS);
-        assertTrue(allocated < LOOKUPS, "a chunk lookup allocated " + allocated + " B over " + LOOKUPS
-                + " lookups, which is more than a byte each: the index is still being boxed");
+        assertTrue(allocated < (long) LOOKUPS * (BOX_BYTES + 1), "a chunk lookup allocated " + allocated + " B over "
+                + LOOKUPS + " lookups, which is more than the boxed index of each");
     }
 }

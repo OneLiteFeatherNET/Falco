@@ -106,8 +106,7 @@ snapshot endpoint serves `1.0.1-SNAPSHOT`. That version keeps moving as commits 
 ## Dependencies Falco does not bring
 
 Minestom is `compileOnly` in `falco-anvil`, `falco-light` and `falco-instance`; `falco-migration` and
-`falco-bom` declare no Minestom dependency at all. fastutil and flare-fastutil are `compileOnly` in
-`falco-instance` only. None of these arrive with the artefacts. A consumer declares its own Minestom
+`falco-bom` declare no Minestom dependency at all. fastutil is `compileOnly` in `falco-instance` only. None of these arrive with the artefacts. A consumer declares its own Minestom
 version; Falco declares none.
 
 Related: [How-to Add Falco to your build](../how-to/add-falco-to-your-build.md) · [Explanation Why a second Anvil loader](../explanation/why-a-second-anvil-loader.md)
