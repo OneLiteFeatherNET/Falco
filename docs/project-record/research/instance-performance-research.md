@@ -184,6 +184,11 @@ pins down.
 low concurrency. Only `chunks` (`:156`, used with `get`/`put`/`remove` only) would be exchangeable,
 and it is mutated *inside* the other map's `compute`.
 
+**Correction, 2026-12-24:** `chunks` is not exchangeable either. It was swapped, and
+`Long2ObjectSyncMap#get` turned out to miss keys which are present: it reads the read map and its
+`amended` flag in two steps, and a promotion in between hides the entry. `ChunkRegistry` is back on
+`ConcurrentHashMap`, and `ChunkRegistryTest` reproduces the loss of a chunk against the other map.
+
 Related: the Javadoc at `FalcoInstance.java:150-155` justifies the `ConcurrentHashMap` choice by
 calling `Long2ObjectSyncMap` a "copy-on-write map". It is a port of Go's `sync.Map` — a volatile read
 map without locking plus a dirty map behind a monitor. Copy-on-write happens only on promotion of the
