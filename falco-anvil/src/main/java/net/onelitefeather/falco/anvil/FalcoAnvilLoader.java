@@ -2637,7 +2637,7 @@ public final class FalcoAnvilLoader implements ChunkLoader, AutoCloseable {
     private CompoundBinaryTag encodeSection(Section section, int sectionY) {
         CompoundBinaryTag.Builder data = CompoundBinaryTag.builder()
                 .putByte("Y", (byte) sectionY)
-                .put(BLOCK_STATES_KEY, SectionCodec.encode(read(section.blockPalette(), BLOCK_ENTRIES, Palette.BLOCK_PALETTE_MIN_BITS), this.blockResolver))
+                .put(BLOCK_STATES_KEY, SectionCodec.encode(read(section.blockPalette(), BLOCK_ENTRIES, Palette.BLOCK_PALETTE_MIN_BITS), this.blockResolver, this.dataVersion))
                 .put(BIOMES_KEY, SectionCodec.encodeBiomes(read(section.biomePalette(), BIOME_ENTRIES, Palette.BIOME_PALETTE_MIN_BITS), this.biomeResolver));
 
         putLight(data, "SkyLight", section.skyLight().array());

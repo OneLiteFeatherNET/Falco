@@ -105,6 +105,30 @@ class FalcoAnvilLoaderIntegrationTest {
     }
 
     @Test
+    void testASavedChunkNamesItsBlocksTheWayTheCurrentGameReadsThem(Env env) throws Exception {
+        // The game replaces an entry whose keys it does not know with air, without refusing the chunk.
+        Instance instance = env.createEmptyInstance(loader());
+        Chunk chunk = instance.loadChunk(0, 0).join();
+        place(chunk, 0, 40, 0, Block.OAK_LOG.withProperty("axis", "x"));
+
+        try (FalcoAnvilLoader writer = loader()) {
+            writer.saveChunk(chunk);
+        }
+
+        List<CompoundBinaryTag> entries = new ArrayList<>();
+        for (BinaryTag section : readStoredChunk(0, 0).getList("sections")) {
+            ((CompoundBinaryTag) section).getCompound("block_states").getList("palette")
+                    .forEach(entry -> entries.add((CompoundBinaryTag) entry));
+        }
+
+        assertTrue(entries.stream().noneMatch(entry -> entry.get("Name") != null || entry.get("Properties") != null));
+        assertTrue(entries.contains(CompoundBinaryTag.builder()
+                .putString("id", "minecraft:oak_log")
+                .put("properties", CompoundBinaryTag.builder().putString("axis", "x").build())
+                .build()), "the log is missing in " + entries);
+    }
+
+    @Test
     void testASectionWithoutLightCarriesNoLightArray(Env env) throws Exception {
         // The game fails the whole chunk on a light array which is not 2048 bytes long.
         Instance instance = env.createEmptyInstance(loader());
