@@ -1,6 +1,7 @@
 package net.onelitefeather.falco.anvil;
 
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -101,6 +102,37 @@ class FalcoAnvilLoaderIntegrationTest {
             assertEquals(Block.OAK_PLANKS, blockAt(loaded, 15, 42, 15));
             assertEquals(Block.AIR, blockAt(loaded, 1, 40, 0));
         }
+    }
+
+    @Test
+    void testASectionWithoutLightCarriesNoLightArray(Env env) throws Exception {
+        // The game fails the whole chunk on a light array which is not 2048 bytes long.
+        Instance instance = env.createEmptyInstance(loader());
+        Chunk chunk = instance.loadChunk(0, 0).join();
+        byte[] light = new byte[2048];
+        light[5] = 7;
+        chunk.lockWriteLock();
+        try {
+            chunk.getSection(3).setBlockLight(light);
+        } finally {
+            chunk.unlockWriteLock();
+        }
+
+        try (FalcoAnvilLoader writer = loader()) {
+            writer.saveChunk(chunk);
+        }
+
+        int lit = 0;
+        for (BinaryTag tag : readStoredChunk(0, 0).getList("sections")) {
+            CompoundBinaryTag section = (CompoundBinaryTag) tag;
+            for (String key : List.of("SkyLight", "BlockLight")) {
+                if (section.get(key) != null) {
+                    assertEquals(2048, section.getByteArray(key).length);
+                    lit++;
+                }
+            }
+        }
+        assertEquals(1, lit, "only the light that exists is stored");
     }
 
     @Test
