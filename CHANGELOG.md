@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.5](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.4...v3.0.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* **anvil:** make saved worlds work in minecraft 26.3 ([#125](https://github.com/OneLiteFeatherNET/Falco/issues/125)) ([5e3ec23](https://github.com/OneLiteFeatherNET/Falco/commit/5e3ec23acef6f51c2910980b7859a367aa7ec9c4))
+
 ## [3.0.4](https://github.com/OneLiteFeatherNET/Falco/compare/v3.0.3...v3.0.4) (2026-12-11)
 
 
