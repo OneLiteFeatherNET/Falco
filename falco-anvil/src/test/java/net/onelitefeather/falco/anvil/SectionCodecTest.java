@@ -223,6 +223,66 @@ class SectionCodecTest {
     }
 
     @Test
+    void testAPaletteOfPlainNamesIsRead() throws Exception {
+        // Since data version 5006 the game writes a block in its default state as a bare name.
+        CompoundBinaryTag container = CompoundBinaryTag.builder()
+                .put("palette", ListBinaryTag.from(List.of(StringBinaryTag.stringBinaryTag("minecraft:stone"))))
+                .build();
+
+        assertEquals(1, SectionCodec.decode(container, new FakeResolver(), BLOCK_ENTRIES, BLOCK_MIN_BITS).singleValue());
+    }
+
+    @Test
+    void testAPaletteOfNamesAndCompoundsIsRead() throws Exception {
+        // A list holds elements of one type, so the game wraps the bare names of a mixed palette
+        // into a compound with an empty key. The resolver adds 100 for an entry with properties.
+        CompoundBinaryTag wrapped = CompoundBinaryTag.builder().putString("", "minecraft:stone").build();
+        CompoundBinaryTag withProperties = CompoundBinaryTag.builder()
+                .putString("id", "minecraft:dirt")
+                .put("properties", CompoundBinaryTag.builder().putString("axis", "x").build())
+                .build();
+        int[] indices = new int[BLOCK_ENTRIES];
+        indices[7] = 1;
+        CompoundBinaryTag container = CompoundBinaryTag.builder()
+                .put("palette", ListBinaryTag.from(List.of(wrapped, withProperties)))
+                .putLongArray("data", BitPacker.pack(indices, BLOCK_MIN_BITS))
+                .build();
+
+        int[] values = SectionCodec.decode(container, new FakeResolver(), BLOCK_ENTRIES, BLOCK_MIN_BITS).unpack();
+
+        assertEquals(1, values[0]);
+        assertEquals(102, values[7]);
+    }
+
+    @Test
+    void testTheKeysOfABlockFollowTheDataVersion() {
+        PaletteEntryResolver resolver = new PaletteEntryResolver() {
+            @Override
+            public int toId(String name, @Nullable CompoundBinaryTag properties) {
+                return 0;
+            }
+
+            @Override
+            public CompoundBinaryTag toEntry(int id) {
+                return CompoundBinaryTag.builder()
+                        .putString("Name", "minecraft:oak_log")
+                        .put("Properties", CompoundBinaryTag.builder().putString("axis", "x").build())
+                        .build();
+            }
+        };
+        PaletteData data = PaletteData.single(0, BLOCK_ENTRIES);
+
+        CompoundBinaryTag before = SectionCodec.encode(data, resolver, 5005).getList("palette").getCompound(0);
+        CompoundBinaryTag since = SectionCodec.encode(data, resolver, 5006).getList("palette").getCompound(0);
+
+        assertEquals(resolver.toEntry(0), before);
+        assertEquals(CompoundBinaryTag.builder()
+                .putString("id", "minecraft:oak_log")
+                .put("properties", CompoundBinaryTag.builder().putString("axis", "x").build())
+                .build(), since);
+    }
+
+    @Test
     void testAContainerSurvivesARoundTrip() throws Exception {
         FakeResolver resolver = new FakeResolver();
         int[] values = new int[BLOCK_ENTRIES];

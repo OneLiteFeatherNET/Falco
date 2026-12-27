@@ -9,8 +9,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -189,6 +194,60 @@ class ChunkRegistryTest {
         assertNull(registry.chunk(INDEX),
                 "the chunk map is written before the step runs, so the removal stands");
         assertTrue(registry.idle(), "nothing of the position is left behind in either map");
+    }
+
+    /**
+     * Loads and unloads three positions from eight threads, over and over.
+     * <p>
+     * A lookup which reports a published chunk as absent makes {@link ChunkRegistry#acquire} hand out
+     * a second load for its position, and makes {@link ChunkRegistry#remove} leave a chunk in place.
+     * Either way a chunk ends up published, never removed and out of reach. The chunk map this
+     * registry used up to 3.0.4 did that in a few of a hundred rounds, which is why one round is not
+     * enough here.
+     * </p>
+     */
+    @Test
+    @DisplayName("never loses sight of a chunk which was published and not removed")
+    void testConcurrentTransitionsLeaveNoChunkBehind(Env env) throws InterruptedException {
+        final FalcoInstance instance = registered(env);
+
+        for (int attempt = 0; attempt < 1_000; attempt++) {
+            final ChunkRegistry registry = new ChunkRegistry();
+            final Set<Chunk> published = ConcurrentHashMap.newKeySet();
+            final CountDownLatch start = new CountDownLatch(1);
+            final List<Thread> workers = new ArrayList<>();
+
+            for (int index = 0; index < 8; index++) {
+                final int worker = index;
+                workers.add(Thread.ofPlatform().start(() -> {
+                    try {
+                        start.await();
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                    for (int round = 0; round < 400; round++) {
+                        final int chunkX = (worker + round) % 3;
+                        final long position = CoordConversion.chunkIndex(chunkX, 0);
+                        final CompletableFuture<Chunk> own = new CompletableFuture<>();
+                        Chunk chunk = registry.chunk(position);
+
+                        if (chunk == null && registry.acquire(position, own) instanceof ChunkRegistry.LoadSlot.Claimed) {
+                            chunk = new FalcoChunk(instance, chunkX, 0);
+                            registry.publish(position, chunk, own, published::add);
+                        }
+                        if (chunk != null && (worker + round) % 2 == 0) {
+                            registry.remove(position, chunk, published::remove);
+                        }
+                    }
+                }));
+            }
+            start.countDown();
+            for (Thread worker : workers) worker.join();
+
+            assertEquals(published, Set.copyOf(registry.snapshot()),
+                    "the registry and the published chunks disagree in attempt " + attempt);
+        }
     }
 
     @Test

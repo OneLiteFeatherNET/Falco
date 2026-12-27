@@ -1,6 +1,7 @@
 package net.onelitefeather.falco.anvil;
 
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
@@ -101,6 +102,61 @@ class FalcoAnvilLoaderIntegrationTest {
             assertEquals(Block.OAK_PLANKS, blockAt(loaded, 15, 42, 15));
             assertEquals(Block.AIR, blockAt(loaded, 1, 40, 0));
         }
+    }
+
+    @Test
+    void testASavedChunkNamesItsBlocksTheWayTheCurrentGameReadsThem(Env env) throws Exception {
+        // The game replaces an entry whose keys it does not know with air, without refusing the chunk.
+        Instance instance = env.createEmptyInstance(loader());
+        Chunk chunk = instance.loadChunk(0, 0).join();
+        place(chunk, 0, 40, 0, Block.OAK_LOG.withProperty("axis", "x"));
+
+        try (FalcoAnvilLoader writer = loader()) {
+            writer.saveChunk(chunk);
+        }
+
+        List<CompoundBinaryTag> entries = new ArrayList<>();
+        for (BinaryTag section : readStoredChunk(0, 0).getList("sections")) {
+            ((CompoundBinaryTag) section).getCompound("block_states").getList("palette")
+                    .forEach(entry -> entries.add((CompoundBinaryTag) entry));
+        }
+
+        assertTrue(entries.stream().noneMatch(entry -> entry.get("Name") != null || entry.get("Properties") != null));
+        assertTrue(entries.contains(CompoundBinaryTag.builder()
+                .putString("id", "minecraft:oak_log")
+                .put("properties", CompoundBinaryTag.builder().putString("axis", "x").build())
+                .build()), "the log is missing in " + entries);
+    }
+
+    @Test
+    void testASectionWithoutLightCarriesNoLightArray(Env env) throws Exception {
+        // The game fails the whole chunk on a light array which is not 2048 bytes long.
+        Instance instance = env.createEmptyInstance(loader());
+        Chunk chunk = instance.loadChunk(0, 0).join();
+        byte[] light = new byte[2048];
+        light[5] = 7;
+        chunk.lockWriteLock();
+        try {
+            chunk.getSection(3).setBlockLight(light);
+        } finally {
+            chunk.unlockWriteLock();
+        }
+
+        try (FalcoAnvilLoader writer = loader()) {
+            writer.saveChunk(chunk);
+        }
+
+        int lit = 0;
+        for (BinaryTag tag : readStoredChunk(0, 0).getList("sections")) {
+            CompoundBinaryTag section = (CompoundBinaryTag) tag;
+            for (String key : List.of("SkyLight", "BlockLight")) {
+                if (section.get(key) != null) {
+                    assertEquals(2048, section.getByteArray(key).length);
+                    lit++;
+                }
+            }
+        }
+        assertEquals(1, lit, "only the light that exists is stored");
     }
 
     @Test

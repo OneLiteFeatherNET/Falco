@@ -131,14 +131,10 @@ import java.util.concurrent.atomic.LongAdder;
  * will lose there. That is a result about the present implementation and it is reported as one.
  * </p>
  * <p>
- * A second cost used to stand here and is gone, which is recorded rather than quietly deleted,
- * because a reader holding an older run needs to know the arms changed underneath it. Falco resolved
- * its chunk through a {@code ConcurrentHashMap<Long, Chunk>} and boxed the index on every write,
- * where {@code InstanceContainer} used a primitive keyed map. {@code ChunkRegistry} now holds a
- * {@code Long2ObjectSyncMap<Chunk>}, which is the same field {@code InstanceContainer#chunks} is —
- * same library, same factory, {@code Long2ObjectSyncMap.hashmap()} on both sides. Chunk resolution is
- * therefore no longer a difference between the arms, and a result of this benchmark must not be
- * attributed to it.
+ * A second cost is the chunk index. {@code ChunkRegistry} resolves its chunk through a
+ * {@code ConcurrentHashMap<Long, Chunk>} and boxes the index on every write, where
+ * {@code InstanceContainer} uses a primitive keyed {@code Long2ObjectSyncMap}. Falco used that map as
+ * well up to 3.0.4, so a run from that time has no such difference between its arms.
  * </p>
  *
  * <h2>What a losing result would mean</h2>

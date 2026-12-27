@@ -41,6 +41,20 @@ key `sections` (`FalcoAnvilLoader.SECTIONS_KEY`, a `private` constant, so it is 
 | `Status: minecraft:full` with neither `sections` nor `Level` | refused, `MISSING_OR_MISTYPED_KEY` |
 | Current layout, empty `sections` list | accepted |
 
+## Block palette keys
+
+Minecraft renamed the keys of a block palette entry at `DataVersion` `5006`, during the development of
+26.3. It replaces an entry whose keys it does not know with air, without refusing the chunk.
+
+| Form of an entry | Read | Written |
+| --- | --- | --- |
+| `Name` and `Properties` | yes | for a `dataVersion(int)` below `5006` |
+| `id` and `properties` | yes | for a `dataVersion(int)` from `5006` |
+| a bare name | yes | no |
+
+Falco up to 3.0.4 wrote the first form for every version and reads no other. A world saved by a newer
+Falco with a `DataVersion` from `5006` can therefore not be opened with Falco 3.0.4 or older again.
+
 ## Compression schemes
 
 | Id | Scheme | Read | Write |
